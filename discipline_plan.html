@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Discipline System</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: #eee;
+    padding: 20px;
+}
+h1, h2 { color: #00ff88; }
+
+.day {
+    border: 1px solid #333;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    background: #1a1a1a;
+}
+
+.task-block {
+    margin: 10px 0;
+    padding: 10px;
+    background: #222;
+    border-radius: 8px;
+}
+
+textarea {
+    width: 100%;
+    margin-top: 8px;
+    background: #000;
+    color: #0f0;
+    border: 1px solid #333;
+    border-radius: 5px;
+    padding: 5px;
+    resize: none;
+    min-height: 40px;
+}
+
+button {
+    margin: 5px;
+    padding: 8px 12px;
+    border: none;
+    background: #00ff88;
+    color: #000;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.timer {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.counter {
+    margin-top: 10px;
+    font-size: 18px;
+    color: #ff5555;
+}
+
+.progress {
+    margin-bottom: 20px;
+}
+</style>
+</head>
+<body>
+
+<h1>🔥 14-Day Anti-Avoidance System</h1>
+
+<div class="progress">
+<h2>📊 Прогресс: <span id="progress">0</span>%</h2>
+</div>
+
+<div>
+<h2>⏱ Таймер</h2>
+<div class="timer" id="timer">00:00</div>
+<button onclick="startTimer()">Старт</button>
+<button onclick="pauseTimer()">Пауза</button>
+<button onclick="resetTimer()">Сброс</button>
+</div>
+
+<div class="counter">
+🧠 Хотел слиться: <span id="failCount">0</span>
+<br>
+<button onclick="addFail()">+1 попытка слиться</button>
+</div>
+
+<hr>
+
+<div id="plan"></div>
+
+<script>
+let seconds = 0;
+let interval = null;
+
+// TIMER
+function updateTimer() {
+    seconds++;
+    let m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    let s = String(seconds % 60).padStart(2, '0');
+    document.getElementById("timer").innerText = m + ":" + s;
+    localStorage.setItem("timer", seconds);
+}
+
+function startTimer() {
+    if (!interval) interval = setInterval(updateTimer, 1000);
+}
+
+function pauseTimer() {
+    clearInterval(interval);
+    interval = null;
+}
+
+function resetTimer() {
+    seconds = 0;
+    document.getElementById("timer").innerText = "00:00";
+    localStorage.setItem("timer", seconds);
+}
+
+// FAIL COUNTER
+let failCount = localStorage.getItem("failCount") || 0;
+document.getElementById("failCount").innerText = failCount;
+
+function addFail() {
+    failCount++;
+    localStorage.setItem("failCount", failCount);
+    document.getElementById("failCount").innerText = failCount;
+}
+
+// DATA
+const daysData = [
+{
+title: "День 1",
+tasks: [
+["Мышление", "Запиши: что я делаю, когда не понимаю? Когда сливаюсь? Что чувствую?"],
+["Дискомфорт (30 мин)", "Разбирай сложную тему. Нельзя уходить."],
+["Трейдинг (45 мин)", "База рынка. Типы рынков. Просто смотри графики."],
+["Рефлексия", "Где хотелось слиться?"]
+]
+},
+{
+title: "День 2",
+tasks: [
+["Мышление", "Перепиши установку 10 раз: непонимание = рост"],
+["Дискомфорт (30 мин)", "Сиди в непонимании"],
+["Трейдинг", "Свечи + таймфреймы"],
+["Рефлексия", "Была ли паника?"]
+]
+},
+{
+title: "День 3",
+tasks: [
+["Мышление", "Почему избегаю сложности?"],
+["Дискомфорт", "Сложное видео без перемотки"],
+["Трейдинг", "Уровни поддержки/сопротивления"],
+["Рефлексия", "Где хотел сбежать"]
+]
+},
+{
+title: "День 4",
+tasks: [
+["Мышление", "Я не обязан понимать сразу"],
+["Дискомфорт (40 мин)", "Сиди в тупике"],
+["Трейдинг", "Ликвидность"],
+["Рефлексия", "Как реагировал?"]
+]
+},
+{
+title: "День 5",
+tasks: [
+["Дискомфорт (40 мин)", "Без поиска упрощений"],
+["Трейдинг", "Структура рынка"],
+["Рефлексия", "Где было сложно"]
+]
+},
+{
+title: "День 6",
+tasks: [
+["Мышление", "5 ситуаций сливов"],
+["Дискомфорт (45 мин)", "Продолжай несмотря на тупик"],
+["Трейдинг", "Тренд vs флэт"],
+["Рефлексия", "Как выдержал"]
+]
+},
+{
+title: "День 7",
+tasks: [
+["Контроль", "60 мин дискомфорта"],
+["Трейдинг", "Полный анализ графика"],
+["Рефлексия", "Выдержал ли"]
+]
+},
+{
+title: "День 8",
+tasks: [
+["Дискомфорт (60 мин)", "Без остановки"],
+["Трейдинг", "Точки входа"],
+["Рефлексия", "Ошибки"]
+]
+},
+{
+title: "День 9",
+tasks: [
+["Дискомфорт", "60 мин"],
+["Трейдинг", "Риск-менеджмент"],
+["Рефлексия", "Понимание риска"]
+]
+},
+{
+title: "День 10",
+tasks: [
+["Дискомфорт", "60 мин без перерывов"],
+["Трейдинг", "Симуляция сделки"],
+["Рефлексия", "Что сделал"]
+]
+},
+{
+title: "День 11",
+tasks: [
+["Мышление", "Где стал лучше"],
+["Дискомфорт", "60 мин"],
+["Трейдинг", "2 сделки"],
+["Рефлексия", "Прогресс"]
+]
+},
+{
+title: "День 12",
+tasks: [
+["Дискомфорт", "60-70 мин"],
+["Трейдинг", "Полный разбор"],
+["Рефлексия", "Уровень"]
+]
+},
+{
+title: "День 13",
+tasks: [
+["Дискомфорт", "70 мин"],
+["Трейдинг", "Дневник трейдера"],
+["Рефлексия", "Что понял"]
+]
+},
+{
+title: "День 14",
+tasks: [
+["ФИНАЛ", "90 мин дискомфорта"],
+["Трейдинг", "3 сделки + анализ"],
+["Рефлексия", "Что изменилось"]
+]
+}
+];
+
+// RENDER
+const container = document.getElementById("plan");
+
+daysData.forEach((day, i) => {
+    const div = document.createElement("div");
+    div.className = "day";
+
+    const title = document.createElement("h2");
+    title.innerText = day.title;
+    div.appendChild(title);
+
+    day.tasks.forEach((task, j) => {
+        const id = `d${i}_t${j}`;
+        const noteId = `note_${i}_${j}`;
+
+        const block = document.createElement("div");
+        block.className = "task-block";
+
+        const label = document.createElement("label");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = localStorage.getItem(id) === "true";
+
+        checkbox.addEventListener("change", () => {
+            localStorage.setItem(id, checkbox.checked);
+            updateProgress();
+        });
+
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(" " + task[0]));
+
+        const text = document.createElement("div");
+        text.innerText = task[1];
+
+        const textarea = document.createElement("textarea");
+        textarea.placeholder = "Твои заметки...";
+        textarea.value = localStorage.getItem(noteId) || "";
+
+        textarea.addEventListener("input", () => {
+            localStorage.setItem(noteId, textarea.value);
+            textarea.style.height = "auto";
+            textarea.style.height = textarea.scrollHeight + "px";
+        });
+
+        textarea.style.height = textarea.scrollHeight + "px";
+
+        block.appendChild(label);
+        block.appendChild(text);
+        block.appendChild(textarea);
+
+        div.appendChild(block);
+    });
+
+    container.appendChild(div);
+});
+
+// PROGRESS
+function updateProgress() {
+    let total = 0;
+    let done = 0;
+
+    daysData.forEach((day, i) => {
+        day.tasks.forEach((_, j) => {
+            total++;
+            if (localStorage.getItem(`d${i}_t${j}`) === "true") done++;
+        });
+    });
+
+    let percent = Math.floor((done / total) * 100);
+    document.getElementById("progress").innerText = percent;
+}
+
+updateProgress();
+
+// LOAD TIMER
+seconds = parseInt(localStorage.getItem("timer")) || 0;
+let m = String(Math.floor(seconds / 60)).padStart(2, '0');
+let s = String(seconds % 60).padStart(2, '0');
+document.getElementById("timer").innerText = m + ":" + s;
+
+</script>
+
+</body>
+</html>
